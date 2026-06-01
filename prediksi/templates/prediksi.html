@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Penyakit Jantung</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crimson: #c0392b;
+            --crimson-dark: #922b21;
+            --crimson-glow: rgba(192, 57, 43, 0.2);
+            --emerald: #1abc9c;
+            --bg: #0a0a0f;
+            --surface: #111118;
+            --surface-2: #1a1a24;
+            --border: rgba(255,255,255,0.07);
+            --text: #e8e8f0;
+            --muted: #7a7a9a;
+            --accent: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background pulse effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(192,57,43,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 110%, rgba(26,188,156,0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ECG line at top */
+        .ecg-header {
+            width: 100%;
+            height: 60px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+
+        .ecg-header svg {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            animation: ecg-scroll 3s linear infinite;
+        }
+
+        @keyframes ecg-scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero header */
+        .hero {
+            text-align: center;
+            padding: 40px 0 48px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 48px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(192,57,43,0.12);
+            border: 1px solid rgba(192,57,43,0.3);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #e07070;
+            margin-bottom: 24px;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        /* Form card */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: 40px; right: 40px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.6;
+        }
+
+        .form-section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card { padding: 24px; }
+        }
+
+        .field {
+            position: relative;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .field:focus-within label {
+            color: var(--accent);
+        }
+
+        .field input {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        .field input::-webkit-outer-spin-button,
+        .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        .field input:focus {
+            border-color: rgba(231,76,60,0.5);
+            box-shadow: 0 0 0 3px rgba(231,76,60,0.08);
+        }
+
+        .field input::placeholder { color: rgba(122,122,154,0.4); }
+
+        .field-hint {
+            font-size: 11px;
+            color: rgba(122,122,154,0.6);
+            margin-top: 5px;
+        }
+
+        /* Submit button */
+        .submit-area {
+            display: flex;
+            justify-content: center;
+            padding-top: 8px;
+        }
+
+        .btn-submit {
+            background: var(--crimson);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 48px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 24px rgba(192,57,43,0.35);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            pointer-events: none;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(192,57,43,0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit .btn-icon {
+            display: inline-block;
+            margin-right: 8px;
+            animation: heartbeat 1.4s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.2); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.15); }
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 48px 0;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Analysis log */
+        .log-section {
+            animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .log-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .log-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .log-badge {
+            background: rgba(0,255,100,0.08);
+            border: 1px solid rgba(0,255,100,0.15);
+            color: #4dff91;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-weight: 500;
+        }
+
+        .log-box {
+            background: #080c0b;
+            border: 1px solid rgba(0,255,100,0.1);
+            border-radius: 14px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 12.5px;
+            line-height: 1.8;
+            max-height: 360px;
+            overflow-y: auto;
+            color: #a0ffb0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0,255,100,0.2) transparent;
+        }
+
+        .log-box::-webkit-scrollbar { width: 4px; }
+        .log-box::-webkit-scrollbar-track { background: transparent; }
+        .log-box::-webkit-scrollbar-thumb { background: rgba(0,255,100,0.2); border-radius: 4px; }
+
+        .log-separator {
+            color: #ff9900;
+            font-weight: bold;
+            display: block;
+            margin: 8px 0;
+        }
+
+        .log-header-line {
+            color: #ffffff;
+            font-weight: bold;
+            display: block;
+        }
+
+        .log-line {
+            display: block;
+            opacity: 0.75;
+        }
+
+        /* Result card */
+        .result-card {
+            margin-top: 24px;
+            border-radius: 20px;
+            overflow: hidden;
+            animation: fadeUp 0.5s 0.15s ease both;
+        }
+
+        .result-card.risk {
+            background: linear-gradient(135deg, rgba(192,57,43,0.12) 0%, rgba(192,57,43,0.05) 100%);
+            border: 1px solid rgba(192,57,43,0.3);
+        }
+
+        .result-card.safe {
+            background: linear-gradient(135deg, rgba(26,188,156,0.1) 0%, rgba(26,188,156,0.03) 100%);
+            border: 1px solid rgba(26,188,156,0.25);
+        }
+
+        .result-inner {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 16px;
+            animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes pop-in {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-label {
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .result-card.risk .result-label { color: #e07070; }
+        .result-card.safe .result-label { color: #4dd9b8; }
+
+        .result-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .result-card.risk .result-title { color: #f1948a; }
+        .result-card.safe .result-title { color: #76d7c4; }
+
+        .result-sub {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .result-prob {
+            margin-top: 24px;
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .result-prob-label {
+            margin-top: 6px;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .form-grid { gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ECG Header Line -->
+<div class="ecg-header">
+    <svg viewBox="0 0 800 60" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline
+            points="0,30 60,30 80,30 90,10 100,50 110,5 120,55 130,30 160,30 220,30 240,30 250,10 260,50 270,5 280,55 290,30 320,30 380,30 400,30 410,10 420,50 430,5 440,55 450,30 480,30 540,30 560,30 570,10 580,50 590,5 600,55 610,30 640,30 700,30 720,30 730,10 740,50 750,5 760,55 770,30 800,30"
+            stroke="rgba(192,57,43,0.4)" stroke-width="1.5" fill="none"
+        />
+    </svg>
+</div>
+
+<div class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-badge">Naive Bayes Classifier</div>
+        <h1>Prediksi<br><span>Penyakit Jantung</span></h1>
+        <p>Masukkan data klinis pasien untuk mendapatkan prediksi risiko penyakit jantung menggunakan algoritma Naive Bayes.</p>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-section-title">Data Demografis</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Umur (age)</label>
+                    <input type="number" step="any" name="age" placeholder="e.g. 54" required>
+                    <div class="field-hint">Usia pasien dalam tahun</div>
+                </div>
+                <div class="field">
+                    <label>Jenis Kelamin (sex)</label>
+                    <input type="number" step="any" name="sex" placeholder="1 = Pria, 0 = Wanita" required>
+                    <div class="field-hint">1 = Pria, 0 = Wanita</div>
+                </div>
+            </div>
+
+            <div class="form-section-title">Data Klinis</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Nyeri Dada (cp)</label>
+                    <input type="number" step="any" name="cp" placeholder="0–3" required>
+                    <div class="field-hint">Tipe nyeri dada (0–3)</div>
+                </div>
+                <div class="field">
+                    <label>Tekanan Darah (trestbps)</label>
+                    <input type="number" step="any" name="trestbps" placeholder="e.g. 130" required>
+                    <div class="field-hint">mmHg saat istirahat</div>
+                </div>
+                <div class="field">
+                    <label>Kolesterol (chol)</label>
+                    <input type="number" step="any" name="chol" placeholder="e.g. 250" required>
+                    <div class="field-hint">mg/dl serum kolesterol</div>
+                </div>
+                <div class="field">
+                    <label>Gula Darah Puasa (fbs)</label>
+                    <input type="number" step="any" name="fbs" placeholder="1 = >120 mg/dl" required>
+                    <div class="field-hint">1 jika gula &gt; 120 mg/dl</div>
+                </div>
+                <div class="field">
+                    <label>EKG (restecg)</label>
+                    <input type="number" step="any" name="restecg" placeholder="0–2" required>
+                    <div class="field-hint">Hasil EKG saat istirahat</div>
+                </div>
+                <div class="field">
+                    <label>Detak Jantung Maks (thalach)</label>
+                    <input type="number" step="any" name="thalach" placeholder="e.g. 150" required>
+                    <div class="field-hint">Detak jantung maksimum</div>
+                </div>
+                <div class="field">
+                    <label>Angina Olahraga (exang)</label>
+                    <input type="number" step="any" name="exang" placeholder="1 = Ya, 0 = Tidak" required>
+                    <div class="field-hint">Angina akibat olahraga</div>
+                </div>
+                <div class="field">
+                    <label>Depresi ST (oldpeak)</label>
+                    <input type="number" step="any" name="oldpeak" placeholder="e.g. 1.5" required>
+                    <div class="field-hint">ST depression saat olahraga</div>
+                </div>
+                <div class="field">
+                    <label>Kemiringan (slope)</label>
+                    <input type="number" step="any" name="slope" placeholder="0–2" required>
+                    <div class="field-hint">Slope segmen ST puncak</div>
+                </div>
+                <div class="field">
+                    <label>Pembuluh Darah (ca)</label>
+                    <input type="number" step="any" name="ca" placeholder="0–3" required>
+                    <div class="field-hint">Jumlah pembuluh mayor</div>
+                </div>
+                <div class="field">
+                    <label>Thalassemia (thal)</label>
+                    <input type="number" step="any" name="thal" placeholder="1–3" required>
+                    <div class="field-hint">1=Normal, 2=Fixed, 3=Reversible</div>
+                </div>
+            </div>
+
+            <div class="submit-area">
+                <button type="submit" class="btn-submit">
+                    <span class="btn-icon">♥</span> Analisis Sekarang
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if hasil_prediksi is not None %}
+
+    <div class="divider">Hasil Analisis</div>
+
+    <div class="log-section">
+        <div class="log-header">
+            <div class="log-title">Log Proses Perhitungan</div>
+            <div class="log-badge">● Live</div>
+        </div>
+        <div class="log-box">
+            {% for baris in log_perhitungan %}
+                {% if "===" in baris %}
+                    <span class="log-separator">{{ baris }}</span>
+                {% elif "MENGHITUNG" in baris or "Membaca" in baris %}
+                    <span class="log-header-line">{{ baris }}</span>
+                {% else %}
+                    <span class="log-line">{{ baris }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="result-card {% if hasil_prediksi == 1 %}risk{% else %}safe{% endif %}">
+        <div class="result-inner">
+            {% if hasil_prediksi == 1 %}
+                <span class="result-icon">🫀</span>
+                <div class="result-label">Hasil Prediksi</div>
+                <div class="result-title">Pasien Berisiko<br>Penyakit Jantung</div>
+                <p class="result-sub">Disarankan segera berkonsultasi dengan dokter spesialis jantung.</p>
+                <div class="result-prob" style="color:#f1948a;">{{ prob_sakit }}%</div>
+                <div class="result-prob-label" style="color:#e07070;">Tingkat Risiko</div>
+            {% else %}
+                <span class="result-icon">💚</span>
+                <div class="result-label">Hasil Prediksi</div>
+                <div class="result-title">Pasien Diprediksi<br>Sehat</div>
+                <p class="result-sub">Tetap jaga pola hidup sehat dan lakukan pemeriksaan rutin.</p>
+                <div class="result-prob" style="color:#76d7c4;">{{ prob_sehat }}%</div>
+                <div class="result-prob-label" style="color:#4dd9b8;">Tingkat Kepercayaan Sehat</div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
